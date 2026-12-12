@@ -1,7 +1,6 @@
 using System.Diagnostics.Contracts;
 using System.Globalization;
 using System;
-using Soenneker.Enums.UnitOfTime;
 
 namespace Soenneker.Extensions.DateTime.Week;
 
@@ -21,8 +20,7 @@ public static class DateTimeWeekExtension
     [Pure]
     public static System.DateTime ToStartOfWeek(this System.DateTime datetime)
     {
-        System.DateTime result = datetime.ToStartOf(UnitOfTime.Week);
-        return result;
+        return new System.DateTime(datetime.Date.Ticks, datetime.Kind).AddDays(-(((int)datetime.DayOfWeek + 6) % 7));
     }
 
     /// <summary>
@@ -36,8 +34,7 @@ public static class DateTimeWeekExtension
     [Pure]
     public static System.DateTime ToEndOfWeek(this System.DateTime datetime)
     {
-        System.DateTime result = datetime.ToEndOf(UnitOfTime.Week);
-        return result;
+        return datetime.ToStartOfWeek().AddDays(7).AddTicks(-1);
     }
 
     /// <summary>
@@ -51,8 +48,7 @@ public static class DateTimeWeekExtension
     [Pure]
     public static System.DateTime ToStartOfNextWeek(this System.DateTime datetime)
     {
-        System.DateTime result = datetime.ToStartOfWeek().AddDays(7);
-        return result;
+        return datetime.ToStartOfWeek().AddDays(7);
     }
 
     /// <summary>
@@ -66,8 +62,7 @@ public static class DateTimeWeekExtension
     [Pure]
     public static System.DateTime ToStartOfPreviousWeek(this System.DateTime datetime)
     {
-        System.DateTime result = datetime.ToStartOfWeek().AddDays(-7);
-        return result;
+        return datetime.ToStartOfWeek().AddDays(-7);
     }
 
     /// <summary>
@@ -81,8 +76,7 @@ public static class DateTimeWeekExtension
     [Pure]
     public static System.DateTime ToEndOfNextWeek(this System.DateTime datetime)
     {
-        System.DateTime result = datetime.ToEndOfWeek().AddDays(7);
-        return result;
+        return datetime.ToEndOfWeek().AddDays(7);
     }
 
     /// <summary>
@@ -96,8 +90,7 @@ public static class DateTimeWeekExtension
     [Pure]
     public static System.DateTime ToEndOfPreviousWeek(this System.DateTime datetime)
     {
-        System.DateTime result = datetime.ToEndOfWeek().AddDays(-7);
-        return result;
+        return datetime.ToEndOfWeek().AddDays(-7);
     }
 
     /// <summary>
