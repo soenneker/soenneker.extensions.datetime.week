@@ -207,6 +207,9 @@ public static class DateTimeWeekExtension
         System.DateTime utcInstant = utc.Kind == System.DateTimeKind.Utc
             ? utc
             : System.DateTime.SpecifyKind(utc, System.DateTimeKind.Utc);
+        if (ReferenceEquals(timeZoneInfo, System.TimeZoneInfo.Utc))
+            return utcInstant.ToStartOfWeek().AddDays(weekOffset * 7);
+
         System.DateTime local = System.TimeZoneInfo.ConvertTimeFromUtc(utcInstant, timeZoneInfo);
         int daysSinceMonday = ((int)local.DayOfWeek - (int)System.DayOfWeek.Monday + 7) % 7;
         System.DateTime boundary = local.Date.AddDays(-daysSinceMonday + weekOffset * 7);
