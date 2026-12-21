@@ -216,6 +216,24 @@ public static class DateTimeWeekExtension
         int daysSinceMonday = ((int)local.DayOfWeek - (int)System.DayOfWeek.Monday + 7) % 7;
         System.DateTime boundary = local.Date.AddDays(-daysSinceMonday + weekOffset * 7);
 
+        // A Local DateTime can carry a hidden ambiguous-hour flag that ticks alone cannot represent.
+        if (boundary.Kind == System.DateTimeKind.Local)
+            return ResolveUncached(boundary, timeZoneInfo);
+
+        if (ReferenceEquals(_lastBoundary.Zone, timeZoneInfo) && _lastBoundary.Local == boundary)
+            return _lastBoundary.Utc;
+
+        System.DateTime resolved = ResolveUncached(boundary, timeZoneInfo);
+        _lastBoundary = (timeZoneInfo, boundary, resolved);
+        return resolved;
+    }
+
+    // Only the most recent successful conversion is retained on each thread.
+    [System.ThreadStatic]
+    private static (System.TimeZoneInfo? Zone, System.DateTime Local, System.DateTime Utc) _lastBoundary;
+
+    private static System.DateTime ResolveUncached(System.DateTime boundary, System.TimeZoneInfo timeZoneInfo)
+    {
         while (timeZoneInfo.IsInvalidTime(boundary))
             boundary = boundary.AddMinutes(1);
 
