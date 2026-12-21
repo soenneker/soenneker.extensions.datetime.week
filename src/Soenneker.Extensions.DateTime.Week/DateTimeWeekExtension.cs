@@ -20,7 +20,9 @@ public static class DateTimeWeekExtension
     [Pure]
     public static System.DateTime ToStartOfWeek(this System.DateTime datetime)
     {
-        return new System.DateTime(datetime.Date.Ticks, datetime.Kind).AddDays(-(((int)datetime.DayOfWeek + 6) % 7));
+        // Tick zero is Monday at midnight.
+        const long ticksPerWeek = 7 * TimeSpan.TicksPerDay;
+        return new System.DateTime(datetime.Ticks - datetime.Ticks % ticksPerWeek, datetime.Kind);
     }
 
     /// <summary>
