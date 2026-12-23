@@ -1,6 +1,7 @@
 using System.Diagnostics.Contracts;
 using System.Globalization;
 using System;
+using Soenneker.Extensions.TimeZoneInfos;
 
 namespace Soenneker.Extensions.DateTime.Week;
 
@@ -218,12 +219,12 @@ public static class DateTimeWeekExtension
 
         // A Local DateTime can carry a hidden ambiguous-hour flag that ticks alone cannot represent.
         if (boundary.Kind == System.DateTimeKind.Local)
-            return ResolveUncached(boundary, timeZoneInfo);
+            return timeZoneInfo.ResolveLocalBoundaryToUtc(boundary);
 
         if (ReferenceEquals(_lastBoundary.Zone, timeZoneInfo) && _lastBoundary.Local == boundary)
             return _lastBoundary.Utc;
 
-        System.DateTime resolved = ResolveUncached(boundary, timeZoneInfo);
+        System.DateTime resolved = timeZoneInfo.ResolveLocalBoundaryToUtc(boundary);
         _lastBoundary = (timeZoneInfo, boundary, resolved);
         return resolved;
     }
@@ -231,19 +232,4 @@ public static class DateTimeWeekExtension
     // Only the most recent successful conversion is retained on each thread.
     [System.ThreadStatic]
     private static (System.TimeZoneInfo? Zone, System.DateTime Local, System.DateTime Utc) _lastBoundary;
-
-    private static System.DateTime ResolveUncached(System.DateTime boundary, System.TimeZoneInfo timeZoneInfo)
-    {
-        while (timeZoneInfo.IsInvalidTime(boundary))
-            boundary = boundary.AddMinutes(1);
-
-        if (timeZoneInfo.IsAmbiguousTime(boundary))
-        {
-            System.TimeSpan[] offsets = timeZoneInfo.GetAmbiguousTimeOffsets(boundary);
-            System.TimeSpan chosenOffset = offsets[0] >= offsets[1] ? offsets[0] : offsets[1];
-            return System.DateTime.SpecifyKind(boundary - chosenOffset, System.DateTimeKind.Utc);
-        }
-
-        return System.TimeZoneInfo.ConvertTimeToUtc(boundary, timeZoneInfo);
-    }
 }
